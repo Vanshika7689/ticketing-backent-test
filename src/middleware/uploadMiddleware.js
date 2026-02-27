@@ -1,9 +1,11 @@
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import os from "os";
 
 // Ensure uploads directory exists
-const uploadDir = "uploads/";
+const uploadDir = path.join(os.tmpdir(), "uploads"); // Use temporary directory for Vercel
+
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
