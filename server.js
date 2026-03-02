@@ -21,9 +21,7 @@ import { initSocket } from "./src/socket.js";
 const app = express();
 const httpServer = createServer(app);
 
-// Initialize Socket.io only if not in serverless environment (optional, but good practice)
-// On Vercel, explicit socket server creation inside handler might not work as expected
-// But since we are using standard node entry point, we can keep it
+// Initialize Socket.io
 initSocket(httpServer);
 
 app.use(
@@ -34,15 +32,9 @@ app.use(
 );
 app.use(express.json());
 app.use(cookieParser());
-// Serve uploads from tmp if needed, or just keep as is (won't work for persistence on Vercel)
 app.use("/uploads", express.static("uploads"));
 
-// Connect only if not already connected
-try {
-  await connectDB();
-} catch (err) {
-  console.error("Failed to connect to DB during startup", err);
-}
+await connectDB();
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
@@ -53,10 +45,6 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api", projectRoutes);
 
-if (process.env.NODE_ENV !== 'production') {
-  httpServer.listen(process.env.PORT, () => {
-    console.log(`Server is running on port ${process.env.PORT}`);
-  });
-}
-
-export default app;
+httpServer.listen(process.env.PORT, () => {
+  console.log(`Server is running on port ${process.env.PORT}`);
+});
